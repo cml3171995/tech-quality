@@ -137,6 +137,9 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function toast(m,ms){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._tm);t._tm=setTimeout(function(){t.style.display='none'},ms||1800)}
 
 /* ===== 云端读写 ===== */
+// 项目名归一：同一项目不同写法合并为标准名（导入/编辑自动识别）
+var PROJ_ALIAS={'崂山区人民医院项目':'崂山区人民医院','惠水路住宅033地块':'惠水路住宅','捷能总部大楼项目':'捷能集团总部大楼','董家口科创园项目':'董家口'};
+function normProj(p){if(!p)return p;p=String(p).trim();return PROJ_ALIAS[p]||p;}
 function apiUrl(p){return 'https://api.github.com/repos/'+REPO+'/contents/'+p}
 async function load(){
   try{
@@ -145,6 +148,7 @@ async function load(){
     else{var j=await r.json();sha=j.sha;DATA=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));}
   }catch(e){toast('云端读取失败，显示本地缓存');try{var c=localStorage.getItem('qdit_cache');if(c)DATA=JSON.parse(c);}catch(_){}}
   if(!DATA.issues)DATA.issues=[];if(!DATA.nextId)DATA.nextId=DATA.issues.length+1;
+  DATA.issues.forEach(function(x){x.proj=normProj(x.proj)});
   cloudT=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
   $('syncT').textContent=cloudT;
   localStorage.setItem('qdit_cache',JSON.stringify(DATA));
@@ -257,6 +261,7 @@ async function saveIssue(){
   var f=readForm(), id=$('fId').value;
   if(!f.desc)return toast('请填写问题描述');
   if(!f.proj)return toast('请填写项目名称');
+  f.proj=normProj(f.proj);
   if(id){var x=DATA.issues.find(function(a){return a.id==id});Object.assign(x,f);}
   else{f.id=DATA.nextId++;DATA.issues.push(f);}
   toast('正在同步云端…',4000);
@@ -454,7 +459,7 @@ async function doImport(){
     var desc=rw.querySelector('.idesc').value.trim();if(!desc)return;
     var dup=DATA.issues.some(function(a){return a.no===no&&a.desc===desc});
     if(dup){skip++;return;}
-    DATA.issues.push({id:DATA.nextId++,date:date,no:no,proj:proj,stage:'',
+    DATA.issues.push({id:DATA.nextId++,date:date,no:no,proj:normProj(proj),stage:'',
       cat:$('iCat').value,sub:$('iSub').value,grade:$('iGrade').value,desc:desc,
       status:$('iSt').value,verifier:$('iVer').value.trim()});
     add++;
