@@ -777,11 +777,12 @@ function renderWinter(){
     var codes={};
     fetch('https://cml3171995.github.io/strength-date/projects.json?t='+Date.now()).then(function(r){return r.json()}).then(function(pjs){
       pjs.forEach(function(p){codes[p.name]=p.code});
-      var rows=Object.keys(by).filter(function(k){return k!=='未归属'&&k!=='测试项目'});
+      var rows=Object.keys(by).filter(function(k){return k!=='未归属'&&k!=='CS00001'});
       if(!rows.length)html+='<div class="dempty">各项目测温数据即将上线</div>';
       rows.forEach(function(k){
         var v=by[k];
-        html+='<div class="statRow"><span class="sn">'+k+'</span><span class="sv">'+Object.keys(v.parts).length+' 个在测部位</span></div>';
+        var nm=(pjs.find(function(p){return p.code===k})||{}).name||k;
+        html+='<div class="statRow"><span class="sn">'+nm+'</span><span class="sv">'+Object.keys(v.parts).length+' 个在测部位</span></div>';
       });
       box.innerHTML=html;
     }).catch(function(){box.innerHTML=html});
@@ -827,13 +828,13 @@ function goalsPut(obj,cb){
   x.onerror=x.ontimeout=function(){cb(1)};
   x.send(JSON.stringify(body));
 }
-function renderGoals(){
+function renderGoals(retry){
   var card=$('goalsCard');if(!card)return;
   if(!isHQ()){card.style.display='none';return}
   card.style.display='block';
   goalsGet(function(sha,g){
-    if(g)GOALS=g;window._goalsSha=sha;
-    if(!GOALS)return;
+    if(g){GOALS=g;window._goalsSha=sha}
+    if(!GOALS){if(!retry)setTimeout(function(){renderGoals(1)},2500);return}
     var grid=$('goalsGrid');grid.innerHTML='';
     GOALS.items.forEach(function(g,i){
       var el=document.createElement('div');
@@ -1067,6 +1068,7 @@ function playHome(){
   /* 项目条形 */
   var ps=Object.keys(proj).sort(function(a,b){return proj[b]-proj[a]});
   var mx=ps.length?proj[ps[0]]:1;
+  if(!$('bProj'))return;
   $('bProj').innerHTML=ps.map(function(k){
     return '<div class="bar"><span class="bn2" title="'+esc(k)+'">'+esc(k)+'</span>'
       +'<div class="tr"><div class="fl" data-w="'+(proj[k]/mx*100).toFixed(1)+'"></div></div>'
