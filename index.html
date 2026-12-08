@@ -1013,7 +1013,7 @@ function loadAll(){
   fetch('data.json?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.json()})
     .then(function(D){ISSUES=D.issues||[];playHome();})
-    .catch(function(){$('bProj').innerHTML='<div class="dempty">数据加载失败，请检查网络</div>';});
+    .catch(function(){if($('bProj'))$('bProj').innerHTML='<div class="dempty">数据加载失败，请检查网络</div>';});
 }
 function playHome(){
   if(!ISSUES)return;
