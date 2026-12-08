@@ -511,6 +511,21 @@ body::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;p
   text-shadow:0 1px 4px rgba(0,20,50,.9),0 0 8px rgba(20,120,230,.8)}
 .ringbox .rlg .li{color:#eaf4ff !important;font-weight:600;text-shadow:0 1px 3px rgba(0,20,50,.8)}
 .ringbox .rlg .li b{color:#fff !important;font-weight:800;margin-left:auto}
+/* ═══ 字体统一规范：全站微软雅黑；一级标题15px/700，二级12.5px/400，数字不统一 ═══ */
+.home,.view,.hero,#loginGate,.lgcard,.modal,button,input,select,textarea{
+  font-family:"Microsoft YaHei","微软雅黑","PingFang SC",sans-serif !important}
+/* 一级标题：面板标题/大屏主标题/应用导航标题 */
+.hcard .ctit{font-size:15px !important;font-weight:700 !important;letter-spacing:1.5px !important}
+.hero h1{font-family:inherit !important;font-weight:800 !important}
+.anTitle .tt{font-size:15px !important;font-weight:700 !important}
+.goalsCard .gnm,.hcard .gnm{font-family:inherit !important}
+/* 二级标题/正文：统一 400/12.5px 基准，标签类保持小号 */
+.hcard .rlg .li,.hcard .src,.hcard .dlink,.bar,.anCard .nm,.appCard .nm{
+  font-family:inherit !important;font-weight:600}
+.appCard .nm,.anCard .nm{font-size:13.5px !important}
+.hcard .src{font-weight:400 !important;font-size:10.5px !important}
+.hfoot{font-family:inherit !important;font-weight:400 !important}
+/* 特殊数字（.kpi b/.mv/.gpv/.cnum b/.rlg b）保持原有发光斜体风格，不做统一 */
 </style>
 <script defer src="leaflet.min.js"></script>
 <script defer src="echarts.min.js"></script>
@@ -821,9 +836,14 @@ function renderAvgMon(){
   var max=1;
   var vals=ms.map(function(m){var avg=byM[m].n/Object.keys(byM[m].ps).length;max=Math.max(max,avg);return avg});
   box.innerHTML=ms.map(function(m,i){
-    var h=Math.round(vals[i]/max*72)+8;
-    return '<div class="mb"><span class="mv">'+vals[i].toFixed(1)+'</span><i style="height:'+h+'px"></i><span class="ml">'+m.slice(2)+'</span></div>';
+    var h=Math.max(Math.round(vals[i]/max*62),5);
+    return '<div class="mcol"><span class="mv">'+vals[i].toFixed(1)+'</span>'
+      +'<div class="mb" data-h="'+h+'" style="transition-delay:'+(i*90)+'ms"></div>'
+      +'<span class="ml">'+m.slice(2).replace('/','-')+'</span></div>';
   }).join('');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    document.querySelectorAll('#bAvg .mb').forEach(function(b){b.style.height=b.dataset.h+'px'});
+  })});
 }
 /* ── 主要指标（goals）── */
 var GOALS=null;
