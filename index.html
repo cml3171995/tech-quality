@@ -525,6 +525,19 @@ body::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;p
 .appCard .nm,.anCard .nm{font-size:13.5px !important}
 .hcard .src{font-weight:400 !important;font-size:10.5px !important}
 .hfoot{font-family:inherit !important;font-weight:400 !important}
+/* 项目月度排名表格 */
+.rkTb{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.rkTb th{background:linear-gradient(180deg,rgba(94,194,255,.35),rgba(94,194,255,.18));color:#eaf4ff;padding:7px 4px;font-weight:700;letter-spacing:1px;border-radius:4px}
+.rkTb td{padding:6.5px 4px;text-align:center;color:#dcecff;border-top:1px solid rgba(90,170,255,.15);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkTb tr:nth-child(even) td{background:rgba(94,194,255,.07)}
+.rkN{font-weight:800;color:#8fd0ff}
+.rkN.rk1{color:#ffd257;text-shadow:0 0 8px rgba(255,210,87,.6)}
+.rkN.rk2{color:#d5e8ff}.rkN.rk3{color:#ffb28a}
+.rkP{text-align:center !important;font-weight:600}
+.rkS{font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.rkE{cursor:pointer;color:#5ec2ff;font-size:11px;font-weight:700;text-decoration:underline}
+.rkE:hover{color:#ffd257}
+.rkHint{font-size:10.5px;color:#7fa8d4;margin-top:6px;text-align:right}
 /* 特殊数字（.kpi b/.mv/.gpv/.cnum b/.rlg b）保持原有发光斜体风格，不做统一 */
 </style>
 <script defer src="leaflet.min.js"></script>
@@ -639,6 +652,10 @@ body::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;p
               <div class="ctit"><i class="dot"></i>月度每项目平均问题数</div>
               <div class="monrow" id="bAvg"></div>
             </div>
+            <div class="hcard">
+              <div class="ctit"><i class="dot"></i>项目月度排名<span class="src" id="rankMonth"></span></div>
+              <div id="rankBox"><div class="dempty" style="color:#8fb8e0">加载中…</div></div>
+            </div>
           </div>
         </div>
         <div class="hcard goalsCard" id="goalsCard" style="display:none">
@@ -687,7 +704,7 @@ function enterApp(u){
   $('loginGate').style.display='none';
   $('lgPass').value='';$('lgTip').textContent='';
   if(!BOOTED){BOOTED=true;loadAll();refreshDue();}  // 登录成功后才请求数据
-  renderGoals();renderWinter();renderBlStat();
+  renderGoals();renderWinter();renderBlStat();renderRank();
 }
 function logout(){
   sessionStorage.removeItem(KS);
@@ -924,6 +941,55 @@ function openGoal(i){
     });
   };
 }
+/* ── 项目月度排名（rank.json）── */
+var RANK=null;
+function rankGet(cb){
+  var x=new XMLHttpRequest();x.open('GET','https://api.github.com/repos/cml3171995/tech-quality/contents/rank.json?t='+Date.now());
+  x.setRequestHeader('Authorization','Bearer '+GTOK2);
+  x.setRequestHeader('Accept','application/vnd.github+json');x.timeout=15000;
+  x.onload=function(){try{var j=JSON.parse(x.responseText);cb(j.sha,JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,''))))))}catch(e){cb(null,null)}};
+  x.onerror=x.ontimeout=function(){cb(null,null)};
+  x.send();
+}
+function rankPut(obj,cb){
+  var body={message:'update rank',content:btoa(unescape(encodeURIComponent(JSON.stringify(obj,null,1)))),branch:'main'};
+  if(window._rankSha)body.sha=window._rankSha;
+  var x=new XMLHttpRequest();x.open('PUT','https://api.github.com/repos/cml3171995/tech-quality/contents/rank.json');
+  x.setRequestHeader('Authorization','Bearer '+GTOK2);
+  x.setRequestHeader('Content-Type','application/json');x.timeout=20000;
+  x.onload=function(){if(x.status>=200&&x.status<300){window._rankSha=JSON.parse(x.responseText).content.sha;cb(null)}else cb(x.status)};
+  x.onerror=x.ontimeout=function(){cb(1)};
+  x.send(JSON.stringify(body));
+}
+function renderRank(retry){
+  var box=$('rankBox');if(!box)return;
+  rankGet(function(sha,r){
+    if(r){RANK=r;window._rankSha=sha}
+    if(!RANK){if(!retry)setTimeout(function(){renderRank(1)},2500);return}
+    RANK.items.sort(function(a,b){return b.score-a.score});
+    var h='<table class="rkTb"><tr><th style="width:52px">排名</th><th>项目名称</th><th style="width:70px">检查得分</th>'+(isHQ()?'<th style="width:38px"></th>':'')+'</tr>';
+    RANK.items.forEach(function(it,i){
+      h+='<tr><td class="rkN'+(i<3?' rk'+(i+1):'')+'">'+(i+1)+'</td><td class="rkP">'+it.name+'</td><td class="rkS">'+it.score+'</td>'
+        +(isHQ()?'<td class="rkE" onclick="editRank('+i+')">改</td>':'')+'</tr>';
+    });
+    h+='</table>'+(isHQ()?'<div class="rkHint">点击“改”修改分数，保存后排名自动更新</div>':'');
+    box.innerHTML=h;
+    var ml=$('rankMonth');if(ml)ml.textContent=RANK.month||'';
+  });
+}
+function editRank(i){
+  if(!isHQ()||!RANK)return;
+  var it=RANK.items[i];
+  var v=prompt('修改【'+it.name+'】检查得分：',it.score);
+  if(v===null)return;
+  var s=parseFloat(v);
+  if(isNaN(s)||s<0){alert('请输入有效分数');return}
+  it.score=Math.round(s*10)/10;
+  rankPut(RANK,function(e){
+    if(e){alert('保存失败，请重试');return}
+    renderRank();toast('✅ 分数已保存，排名已更新');
+  });
+}
 /* ── 功能页返回按钮 ── */
 function injectBackBtns(){
   document.querySelectorAll('.view').forEach(function(s){
@@ -938,7 +1004,7 @@ function injectBackBtns(){
 (function(){
   injectBackBtns();
   renderBlStat();renderWinter();
-  var boot=function(){renderTechMap();renderGoals()};
+  var boot=function(){renderTechMap();renderGoals();renderRank()};
   if(document.readyState==='complete')boot();
   else window.addEventListener('load',boot);
 })();
