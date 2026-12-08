@@ -813,7 +813,7 @@ function renderBlStat(){
 function renderAvgMon(){
   var box=$('bAvg');if(!box)return;
   var byM={};
-  (DATA.issues||[]).forEach(function(x){
+  (typeof ISSUES!=='undefined'&&ISSUES||[]).forEach(function(x){
     var m=String(x.date||'').slice(0,7);if(!m)return;
     var o=byM[m]=byM[m]||{n:0,ps:{}};
     o.n++;o.ps[x.proj||'—']=1;
