@@ -277,13 +277,16 @@ main{flex:1;position:relative;overflow:hidden;background:#eef3f9}
   .tabbar{display:flex}
 }
 /* ===== 深空科技大屏（最终版覆盖） ===== */
-body{background:
-  radial-gradient(ellipse 900px 420px at 15% -5%,rgba(64,150,255,.22),transparent 60%),
-  radial-gradient(ellipse 900px 420px at 88% -5%,rgba(30,110,220,.20),transparent 60%),
-  linear-gradient(rgba(90,170,255,.05) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(90,170,255,.05) 1px,transparent 1px),
-  linear-gradient(180deg,#0a2a56 0%,#0b3468 55%,#0c3c74 100%) !important;
-  background-size:auto,auto,36px 36px,36px 36px,auto !important;color:#dcecff !important}
+body{background:#0d3a75 !important;
+  background-image:linear-gradient(180deg,#0d3a75 0%,#0f4585 55%,#115296 100%) !important;
+  color:#dcecff !important}
+body::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(ellipse 900px 420px at 15% -5%,rgba(64,150,255,.25),transparent 60%),
+   radial-gradient(ellipse 900px 420px at 88% -5%,rgba(30,110,220,.22),transparent 60%),
+   linear-gradient(rgba(90,170,255,.05) 1px,transparent 1px),
+   linear-gradient(90deg,rgba(90,170,255,.05) 1px,transparent 1px);
+  background-size:auto,auto,36px 36px,36px 36px}
 /* 左导航深蓝化 */
 .sidenav{background:linear-gradient(180deg,rgba(7,32,66,.96),rgba(9,42,84,.96)) !important;
   border-right:1px solid rgba(90,170,255,.25) !important;box-shadow:2px 0 18px rgba(0,20,50,.45) !important}
@@ -305,7 +308,7 @@ body{background:
 .hero .hclock{background:rgba(255,255,255,.13) !important}
 .hero .refresh{background:rgba(255,255,255,.14) !important}
 /* 面板深蓝玻璃 */
-.hcard,.kpi,.appCard{background:linear-gradient(165deg,rgba(18,74,148,.62) 0%,rgba(9,42,88,.72) 100%) !important;
+.hcard,.kpi,.appCard{background:linear-gradient(165deg,rgba(38,110,205,.60) 0%,rgba(20,70,145,.68) 100%) !important;
   border:1px solid rgba(90,170,255,.42) !important;
   box-shadow:0 6px 22px rgba(0,15,40,.45),0 0 18px rgba(64,150,255,.10) inset !important;
   backdrop-filter:blur(6px)}
@@ -327,7 +330,7 @@ body{background:
 .ringPct,.rv,.vl,.bn2,.ml,.mv,.gLg span,.duegrid .dnum{color:#eaf4ff !important}
 .bn2{color:#dcecff !important}
 .ml,.mv{color:#9cc4ea !important}
-.tr{background:rgba(10,40,80,.65) !important;border:1px solid rgba(90,170,255,.25) !important}
+.tr{background:rgba(30,90,170,.55) !important;border:1px solid rgba(90,170,255,.25) !important}
 .fl{background:linear-gradient(90deg,#1173d4,#5ec2ff) !important;box-shadow:0 0 10px rgba(94,194,255,.55)}
 .mb{background:linear-gradient(180deg,#5ec2ff,#1173d4) !important;box-shadow:0 0 10px rgba(94,194,255,.45)}
 .gLg span{color:#cfe4ff !important}
@@ -351,7 +354,7 @@ body{background:
 .mbrand img{filter:brightness(0) invert(1) drop-shadow(0 0 6px rgba(120,190,255,.45)) !important}
 .anTitle .tt{color:#5ec2ff !important;text-shadow:0 0 10px rgba(94,194,255,.6)}
 .anTitle .bar{background:linear-gradient(90deg,transparent,rgba(94,194,255,.8),transparent) !important}
-.drow{background:rgba(12,50,100,.55) !important;border:1px solid rgba(90,170,255,.28) !important}
+.drow{background:rgba(35,100,185,.5) !important;border:1px solid rgba(90,170,255,.28) !important}
 .drow .dn{color:#eaf4ff !important}
 .drow .dp{color:#9cc4ea !important}
 .drow .da{color:#5ec2ff !important}
@@ -362,7 +365,7 @@ body{background:
 .mbrand{background:transparent !important;border-bottom:none !important}
 .mbrand img{filter:none !important;mix-blend-mode:normal !important;
   background:rgba(255,255,255,.96);border-radius:10px;padding:6px 26px;box-shadow:0 0 18px rgba(120,190,255,.35)}
-.dg{background:linear-gradient(165deg,rgba(18,74,148,.55),rgba(9,42,88,.7)) !important;
+.dg{background:linear-gradient(165deg,rgba(38,110,205,.55),rgba(20,70,145,.68)) !important;
   border:1px solid rgba(90,170,255,.35) !important}
 .dg b{color:#ffc23d !important;text-shadow:0 0 10px rgba(255,194,61,.4)}
 .dg.warn b{color:#ff7b6e !important;text-shadow:0 0 10px rgba(255,123,110,.4)}
@@ -430,7 +433,7 @@ body{background:
 .goalsCard{max-width:1460px;margin:14px auto 0 !important}
 .goalsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .goalCard{border:1px solid rgba(90,170,255,.4);border-radius:12px;padding:14px 16px;cursor:pointer;
-  background:linear-gradient(165deg,rgba(24,90,175,.5),rgba(10,45,95,.65));
+  background:linear-gradient(165deg,rgba(45,120,215,.55),rgba(24,80,160,.68));
   transition:transform .18s,box-shadow .18s;position:relative;overflow:hidden}
 .goalCard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
   background:linear-gradient(180deg,#8fd0ff,#0b5cb0)}
@@ -703,8 +706,8 @@ function renderTechMap(tries){
     var lines=TECH_PTS.filter(function(p){return !p.hq}).map(function(p){return {coords:[hq,p.coord]}});
     chart.setOption({
       backgroundColor:'transparent',
-      geo:[{map:'bd',zoom:1.12,center:[119.95,36.25],itemStyle:{areaColor:'#0d3f7e',borderColor:'#3fa2ff',borderWidth:1.4,shadowColor:'rgba(20,120,230,.8)',shadowBlur:18},emphasis:{disabled:true},z:1},
-           {map:'bd',zoom:1.12,center:[119.95,36.25],position:'top',itemStyle:{areaColor:'rgba(20,90,180,.55)',borderColor:'#8fd0ff',borderWidth:1.6,shadowColor:'rgba(100,180,255,.9)',shadowBlur:14},emphasis:{disabled:true},z:2,topOffset:8}],
+      geo:[{map:'bd',zoom:1.0,center:[118.9,36.35],itemStyle:{areaColor:'#0d3f7e',borderColor:'#3fa2ff',borderWidth:1.4,shadowColor:'rgba(20,120,230,.8)',shadowBlur:18},emphasis:{disabled:true},z:1},
+           {map:'bd',zoom:1.0,center:[118.9,36.35],position:'top',itemStyle:{areaColor:'rgba(20,90,180,.55)',borderColor:'#8fd0ff',borderWidth:1.6,shadowColor:'rgba(100,180,255,.9)',shadowBlur:14},emphasis:{disabled:true},z:2,topOffset:8}],
       series:[
         {type:'lines',coordinateSystem:'geo',z:3,lineStyle:{color:'#8fd0ff',width:1.6,curveness:0.18,shadowColor:'rgba(140,210,255,.9)',shadowBlur:8},
          effect:{show:true,period:3.2,trailLength:0.25,symbol:'arrow',symbolSize:5,color:'#dff2ff'},data:lines},
@@ -1043,7 +1046,7 @@ function playHome(){
   /* 项目条形 */
   var ps=Object.keys(proj).sort(function(a,b){return proj[b]-proj[a]});
   var mx=ps.length?proj[ps[0]]:1;
-  if(!$('bProj'))return;
+  if($('bProj')){
   $('bProj').innerHTML=ps.map(function(k){
     return '<div class="bar"><span class="bn2" title="'+esc(k)+'">'+esc(k)+'</span>'
       +'<div class="tr"><div class="fl" data-w="'+(proj[k]/mx*100).toFixed(1)+'"></div></div>'
@@ -1052,6 +1055,7 @@ function playHome(){
   requestAnimationFrame(function(){requestAnimationFrame(function(){
     document.querySelectorAll('#bProj .fl').forEach(function(f){f.style.width=f.dataset.w+'%'});
   })});
+  }
   /* 月度柱状 */
   var ms=Object.keys(mon).sort().slice(-6);
   var mMax=1;ms.forEach(function(k){if(mon[k]>mMax)mMax=mon[k]});
