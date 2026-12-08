@@ -725,11 +725,11 @@ function isHQ(){return HQ_ACCOUNTS.indexOf(localStorage.getItem(KU)||'')>=0}
 /* ── 科技立体地图 ── */
 var TECH_PTS=[
   {name:'青岛公司总部（国信金融中心）',coord:[120.466,36.104],hq:true},
-  {name:'捷能集团总部大楼项目',coord:[120.371,36.137],code:'10183716',lp:'left'},
-  {name:'李沧区LC0302-33地块项目',coord:[120.455,36.165],code:'10188051',lp:'top'},
+  {name:'捷能集团总部大楼项目',coord:[120.371,36.137],code:'10183716',lp:'left',lo:[-4,-26]},
+  {name:'李沧区LC0302-33地块项目',coord:[120.455,36.165],code:'10188051',lp:'top',lo:[26,-4]},
   {name:'董家口中小化工企业科创园项目',coord:[119.745,35.615],code:'10188247',lp:'bottom'},
   {name:'寿光市LNG应急调峰储备中心项目',coord:[118.805,37.065],code:'10188043',lp:'top'},
-  {name:'崂山区人民医院项目',coord:[120.442,36.110],code:'LNYY',lp:'right'}
+  {name:'崂山区人民医院项目',coord:[120.442,36.110],code:'LNYY',lp:'bottom',lo:[10,4]}
 ];
 function renderTechMap(tries){
   if(!$('techMap'))return;
@@ -746,18 +746,18 @@ function renderTechMap(tries){
     var lines=TECH_PTS.filter(function(p){return !p.hq}).map(function(p){return {coords:[hq,p.coord]}});
     chart.setOption({
       backgroundColor:'transparent',
-      geo:[{map:'sd',zoom:2.0,center:[119.70,36.30],itemStyle:{areaColor:'#0d3f7e',borderColor:'#3fa2ff',borderWidth:1.4,shadowColor:'rgba(20,120,230,.8)',shadowBlur:18},emphasis:{disabled:true},z:1},
-           {map:'sd',zoom:2.0,center:[119.70,36.30],position:'top',itemStyle:{areaColor:'rgba(20,90,180,.55)',borderColor:'#8fd0ff',borderWidth:1.6,shadowColor:'rgba(100,180,255,.9)',shadowBlur:14},emphasis:{disabled:true},z:2,topOffset:8}],
+      geo:[{map:'sd',zoom:1.4,center:[119.35,36.35],itemStyle:{areaColor:'#0d3f7e',borderColor:'#3fa2ff',borderWidth:1.4,shadowColor:'rgba(20,120,230,.8)',shadowBlur:18},emphasis:{disabled:true},z:1},
+           {map:'sd',zoom:1.4,center:[119.35,36.35],position:'top',itemStyle:{areaColor:'rgba(20,90,180,.55)',borderColor:'#8fd0ff',borderWidth:1.6,shadowColor:'rgba(100,180,255,.9)',shadowBlur:14},emphasis:{disabled:true},z:2,topOffset:8}],
       series:[
         {type:'lines',coordinateSystem:'geo',z:3,lineStyle:{color:'#8fd0ff',width:1.6,curveness:0.18,shadowColor:'rgba(140,210,255,.9)',shadowBlur:8},
          effect:{show:true,period:3.2,trailLength:0.25,symbol:'arrow',symbolSize:5,color:'#dff2ff'},data:lines},
         {type:'effectScatter',coordinateSystem:'geo',z:4,symbolSize:9,
          rippleEffect:{brushType:'stroke',scale:3.2},
          itemStyle:{color:'#5ec2ff',shadowColor:'#5ec2ff',shadowBlur:12},
-         label:{show:true,formatter:function(p){return p.name},position:function(p){return (p.data.lp||'right')},distance:7,
+         label:{show:true,formatter:function(p){return p.name},distance:7,
            color:'#eaf4ff',fontSize:11,fontWeight:700,
            textShadowColor:'#0b5cb0',textShadowBlur:6},
-         data:TECH_PTS.filter(function(p){return !p.hq}).map(function(p){return {name:p.name,value:p.coord.concat(1),code:p.code,lp:p.lp}})},
+         data:TECH_PTS.filter(function(p){return !p.hq}).map(function(p){return {name:p.name,value:p.coord.concat(1),code:p.code,label:{position:p.lp||'right',offset:p.lo||[0,0]}})},
         {type:'effectScatter',coordinateSystem:'geo',z:5,symbolSize:15,
          rippleEffect:{brushType:'stroke',scale:4.5,period:2.6},
          itemStyle:{color:'#ffd45e',shadowColor:'#ffb84d',shadowBlur:18},
