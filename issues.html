@@ -107,7 +107,7 @@ footer .dept{font-size:10.5px;color:#7a8ba0;margin-top:3px;letter-spacing:2px}
         <select id="fSt" onchange="onFilter()"><option>未整改</option><option value="">全部状态</option><option>待整改</option><option>整改中</option><option>已整改</option></select>
       </div>
       <div class="meta"><span id="showN"></span><span style="display:flex;gap:6px;align-items:center">同步于 <span id="syncT">—</span>
-        <button class="mini" onclick="importWord()">导入Word</button>
+        <button class="mini" onclick="importLedger()">导入台账</button><button class="mini" onclick="importWord()">导入Word</button>
         <button class="mini" onclick="doExport()">导出Excel</button></span></div>
     </div>
   </div>
@@ -301,8 +301,8 @@ $('mask').addEventListener('click',function(e){if(e.target===this)closeSheet()})
 function doExport(){
   var v=filtered();
   if(!v.length)return toast('当前筛选无数据');
-  var rows=[['序号','检查日期','检查单编号','项目名称','项目阶段','分类','二级分类','问题分级','问题描述','验证情况','验证人']];
-  v.forEach(function(x,i){rows.push([i+1,x.date,x.no,x.proj,x.stage,x.cat,x.sub,x.grade,x.desc,x.status,x.verifier])});
+  var rows=[['序号','项目名称','问题描述','检查时间','问题分级','项目阶段','检查人','整改情况','验证人','一级分类','二级分类']];
+  v.forEach(function(x,i){rows.push([i+1,x.proj,x.desc,x.date,x.grade,x.stage,x.checker||'',x.status,x.verifier,x.cat,x.sub])});
   try{
     var wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'问题跟踪清单');
@@ -313,6 +313,72 @@ function doExport(){
   }
 }
 
+/* ===== 台账xlsx导入（全量替换） ===== */
+function importLedger(){
+  needPin(function(){
+    openSheet('<h3>导入质量检查问题台账</h3>'
+      +'<div class="hint">选择《2026年技术质量问题跟踪台账》Excel（.xlsx），列：序号/项目名称/问题描述/检查时间/问题分级/项目阶段/检查人/整改情况/验证人/一级分类/二级分类。<b style="color:#c0392b">导入后全量替换平台数据</b>，请确认台账为最新版本。</div>'
+      +'<div class="frow"><input type="file" id="lfile" accept=".xlsx,.xlsm" style="font-size:13px"></div>'
+      +'<div id="lparse"></div>'
+      +'<button class="btn gray" style="width:100%;padding:10px;margin-top:6px" onclick="closeSheet()">关 闭</button>');
+    $('lfile').addEventListener('change',onLedgerFile);
+  });
+}
+function ledgerDate(v){
+  if(v==null||v==='')return '';
+  if(typeof v==='number'){
+    var d=new Date(Math.round((v-25569)*86400000));
+    return d.getFullYear()+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+('0'+d.getDate()).slice(-2);
+  }
+  var m=String(v).trim().match(/^(\d{4})[-\/年](\d{1,2})[-\/月](\d{1,2})/);
+  if(m)return m[1]+'/'+('0'+(+m[2])).slice(-2)+'/'+('0'+(+m[3])).slice(-2);
+  return '';
+}
+async function onLedgerFile(ev){
+  var f=ev.target.files[0];if(!f)return;
+  $('lparse').innerHTML='<div class="loadbar">解析中…</div>';
+  try{
+    var ab=await f.arrayBuffer(),wb=XLSX.read(ab,{type:'array'});
+    var aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true});
+    var hi=-1;
+    for(var i=0;i<Math.min(aoa.length,10);i++){
+      var row=(aoa[i]||[]).map(function(c){return String(c||'').trim()});
+      if(row.indexOf('项目名称')>=0&&row.indexOf('问题描述')>=0&&row.indexOf('整改情况')>=0){hi=i;break}
+    }
+    if(hi<0)throw new Error('表头未识别（需含：项目名称/问题描述/整改情况）');
+    var hd=(aoa[hi]||[]).map(function(c){return String(c||'').trim()});
+    var c=function(n){return hd.indexOf(n)};
+    var cP=c('项目名称'),cD=c('问题描述'),cT=c('检查时间'),cG=c('问题分级'),cS=c('项目阶段'),cC=c('检查人'),cH=c('整改情况'),cV=c('验证人'),c1=c('一级分类'),c2=c('二级分类');
+    if(cP<0||cD<0||cH<0)throw new Error('缺少关键列');
+    var items=[],cnt={'已整改':0,'整改中':0,'待整改':0};
+    for(var r=hi+1;r<aoa.length;r++){
+      var row=aoa[r]||[];
+      var proj=String(row[cP]||'').trim(),desc=String(row[cD]||'').trim();
+      if(!proj&&!desc)continue;
+      var st=String(row[cH]||'').trim();if(STS.indexOf(st)<0)st='待整改';
+      cnt[st]++;
+      var dt=ledgerDate(row[cT]);
+      items.push({id:0,date:dt,no:dt?('CF'+dt.replace(/\//g,'')):'',proj:proj,
+        stage:cS>=0?String(row[cS]||'').trim():'',cat:c1>=0?String(row[c1]||'').trim():'',
+        sub:c2>=0?String(row[c2]||'').trim():'',grade:cG>=0?String(row[cG]||'').trim()||'Ⅲ级':'Ⅲ级',
+        desc:desc,status:st,checker:cC>=0?String(row[cC]||'').trim():'',
+        verifier:cV>=0?String(row[cV]||'').trim():''});
+    }
+    if(!items.length)throw new Error('未解析到数据行');
+    window._ledger=items;
+    $('lparse').innerHTML='<div class="hint">解析到 <b>'+items.length+'</b> 条：已整改 '+cnt['已整改']+' · 整改中 '+cnt['整改中']+' · 待整改 '+cnt['待整改']+'。当前平台 '+DATA.issues.length+' 条。<b style="color:#c0392b">确认后将全量替换平台数据。</b></div>'
+      +'<div style="display:flex;gap:8px"><button class="btn gray" style="flex:1" onclick="importLedger()">重选文件</button>'
+      +'<button class="btn green" style="flex:2" onclick="doLedgerImport()">确认替换</button></div>';
+  }catch(e){$('lparse').innerHTML='<div class="hint" style="color:#c0392b">解析失败：'+esc(e.message||String(e))+'</div>'}
+}
+async function doLedgerImport(){
+  var items=window._ledger||[];
+  if(!items.length)return toast('请先选择台账文件');
+  DATA.issues=items.map(function(x,i){x.id=i+1;return x});
+  DATA.nextId=items.length+1;
+  if(await save()){closeSheet();buildProjFilter();apply();toast('已替换为台账数据 '+items.length+' 条')}
+  else toast('保存失败，请检查网络后重试');
+}
 /* ===== Word导入 ===== */
 function importWord(){
   needPin(function(){
