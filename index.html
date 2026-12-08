@@ -704,6 +704,7 @@ function enterApp(u){
   $('loginGate').style.display='none';
   $('lgPass').value='';$('lgTip').textContent='';
   if(!BOOTED){BOOTED=true;loadAll();refreshDue();}  // 登录成功后才请求数据
+  renderGoals();renderWinter();renderBlStat();
 }
 function logout(){
   sessionStorage.removeItem(KS);
