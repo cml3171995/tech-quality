@@ -539,6 +539,15 @@ body::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;p
 .rkRow:hover td{background:rgba(94,194,255,.18) !important}
 .rkHint{font-size:10.5px;color:#7fa8d4;margin-top:6px;text-align:right}
 /* 特殊数字（.kpi b/.mv/.gpv/.cnum b/.rlg b）保持原有发光斜体风格，不做统一 */
+
+/* ═══ 三栏自适应填满列高，消除底部空白 ═══ */
+.dsWrap{align-items:stretch !important}
+.dsCol{display:flex;flex-direction:column;gap:14px}
+.dsCol .hcard{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+.dsMid .appNav{flex:0 0 auto}
+.dsCol .hcard>#techMap,.dsCol .hcard>.monrow,.dsCol .hcard>#rankBox,.dsCol .hcard>.ringbox{flex:1 1 auto;min-height:0}
+.dsCol .hcard>#techMap{display:block}
+@media (max-width:820px){.dsCol{display:grid}}
 </style>
 <script defer src="leaflet.min.js"></script>
 <script defer src="echarts.min.js"></script>
@@ -769,6 +778,7 @@ function renderTechMap(tries){
     chart.on('click',function(p){
       if(p.data&&p.data.code){switchView('strength')}
     });
+    if(window.ResizeObserver){new ResizeObserver(function(){try{chart.resize()}catch(e){}}).observe($('techMap'))}
     var _sync=null;
     chart.on('geoRoam',function(){
       if(_sync)return;_sync=setTimeout(function(){_sync=null},60);
