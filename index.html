@@ -688,8 +688,13 @@ var TECH_PTS=[
   {name:'寿光市LNG应急调峰储备中心项目',coord:[118.805,37.065],code:'10188043'},
   {name:'崂山区人民医院项目',coord:[120.442,36.110],code:'LNYY'}
 ];
-function renderTechMap(){
-  if(!window.echarts||!$('techMap'))return;
+function renderTechMap(tries){
+  if(!$('techMap'))return;
+  if(!window.echarts){
+    if((tries||0)<10)setTimeout(function(){renderTechMap((tries||0)+1)},1500);
+    return;
+  }
+  $('techMap').innerHTML='<div style="color:#9cc4ea;font-size:13px;padding:20px;text-align:center" id="mapWait">地图加载中…</div>';
   var cached=null;try{cached=sessionStorage.getItem('bd_geo')}catch(e){}
   var useGj=function(gj){
     echarts.registerMap('bd',gj);
@@ -725,11 +730,14 @@ function renderTechMap(){
   };
   if(cached){try{useGj(JSON.parse(cached))}catch(e){fetchGj()}}
   else fetchGj();
-  function fetchGj(){
+  function fetchGj(fail){
     fetch('shandong_bd.json?t='+Date.now()).then(function(r){return r.json()}).then(function(gj){
       try{sessionStorage.setItem('bd_geo',JSON.stringify(gj))}catch(e){}
       useGj(gj);
-    }).catch(function(e){});
+    }).catch(function(e){
+      if((fail||0)<2)setTimeout(function(){fetchGj((fail||0)+1)},2500);
+      else{var w=$('mapWait');if(w)w.innerHTML='地图加载失败，<span style="color:#5ec2ff;cursor:pointer;text-decoration:underline" onclick="renderTechMap(99)">点击重试</span>';}
+    });
   }
 }
 /* ── 冬期施工 · 早期强度评估数据 ── */
@@ -772,7 +780,7 @@ function renderBlStat(){
       box.innerHTML=html||'<div class="dempty">暂无上报数据</div>';
     };
     finish();
-  }).catch(function(){box.innerHTML='<div class="dempty">加载失败</div>'});
+  }).catch(function(){box.innerHTML='<div class="dempty">加载失败，<span style="color:#5ec2ff;cursor:pointer;text-decoration:underline" onclick="renderBlStat()">点击重试</span></div>'});
 }
 /* ── 主要指标（goals）── */
 var GOALS=null;
