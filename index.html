@@ -9,7 +9,9 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow-x:hidden} /* 禁止横向扩展，移动端视口不被撑宽 */
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#eef3f9;color:#1f2d3d}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(ellipse 1200px 500px at 50% -8%,#dcecff 0%,transparent 60%),
+  linear-gradient(180deg,#f2f7ff 0%,#eef4fc 100%);color:#1f2d3d}
 button{font-family:inherit}
 /* ═══ 框架：桌面左侧导航 / 手机底部标签栏 ═══ */
 .app{display:flex;height:100vh;height:100dvh}
@@ -58,9 +60,13 @@ main{flex:1;position:relative;overflow:hidden;background:#eef3f9}
 .home{min-height:100%;padding-bottom:26px;overflow-x:hidden}
 .hero{
   position:relative;overflow:hidden;text-align:center;color:#fff;
-  background:linear-gradient(135deg,#003c74,#005BAC 58%,#0a6ec6);
-  padding:42px 16px 22px;
+  background:linear-gradient(135deg,#0e6bc2 0%,#1e88e5 45%,#4aa8f0 100%);
+  padding:42px 16px 30px;
+  box-shadow:0 6px 30px rgba(30,136,229,.30);
 }
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
+  clip-path:polygon(0 100%,100% 100%,96% 0,4% 0)}
 .hero::before{content:"";position:absolute;inset:0;
   background:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
              linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
@@ -69,7 +75,7 @@ main{flex:1;position:relative;overflow:hidden;background:#eef3f9}
   background:linear-gradient(100deg,transparent,rgba(255,255,255,.08),transparent);
   animation:sweep 7s linear infinite}
 @keyframes sweep{from{left:-50%}to{left:110%}}
-.hero h1{position:relative;font-size:clamp(22px,4.5vw,32px);letter-spacing:3px;font-weight:800;
+.hero h1{position:relative;font-size:clamp(22px,4.5vw,32px);letter-spacing:3px;font-weight:800;text-shadow:0 0 18px rgba(255,255,255,.55),0 2px 6px rgba(0,60,120,.4);
   text-shadow:0 2px 10px rgba(0,30,60,.35)}
 .hero .hsub{position:relative;margin-top:6px;font-size:12px;color:rgba(255,255,255,.85);letter-spacing:5px}
 .hero .hclock{position:relative;margin-top:8px;display:inline-block;font-size:12px;color:#fff;
@@ -83,6 +89,28 @@ main{flex:1;position:relative;overflow:hidden;background:#eef3f9}
 .refresh:active{transform:scale(.96)}
 .hwrap{max-width:1080px;margin:0 auto;padding:14px 14px 0}
 /* KPI */
+/* ===== 应用导航（科技感立体卡） ===== */
+.appNav{max-width:1180px;margin:16px auto 0;padding:0 14px}
+.anTitle{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.anTitle .bar{height:3px;flex:1;background:linear-gradient(90deg,transparent,#9ecbff,transparent)}
+.anTitle .tt{font-size:15px;font-weight:700;color:#005BAC;letter-spacing:3px;white-space:nowrap}
+.appGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.appGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.appGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.appCard{position:relative;border:1px solid #cfe2f6;border-radius:14px;background:linear-gradient(160deg,#ffffff 0%,#f3f9ff 100%);
+  padding:14px 10px 12px;text-align:center;cursor:pointer;overflow:hidden;
+  box-shadow:0 3px 10px rgba(30,100,180,.10),inset 0 -3px 0 rgba(0,91,172,.06);
+  transition:transform .18s,box-shadow .18s}
+.appCard::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,#0e6bc2,#4aa8f0,#0e6bc2)}
+.appCard::after{content:"";position:absolute;right:-18px;top:-18px;width:56px;height:56px;border-radius:50%;
+  background:radial-gradient(circle,rgba(74,168,240,.18),transparent 70%)}
+.appCard:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(30,136,229,.28),0 0 0 2px rgba(74,168,240,.35)}
+.appCard .ico{width:44px;height:44px;margin:0 auto 8px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#1e88e5,#005BAC);box-shadow:0 4px 10px rgba(0,91,172,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.appCard .ico svg{width:24px;height:24px;stroke:#fff}
+.appCard .nm{font-size:13.5px;font-weight:700;color:#123a63;letter-spacing:.5px}
+.appCard .ds{font-size:10.5px;color:#7d93ab;margin-top:3px;line-height:1.35}
 .kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
 @media(max-width:640px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi{background:#fff;border-radius:13px;padding:13px 6px 11px;text-align:center;position:relative;
@@ -310,6 +338,35 @@ main{flex:1;position:relative;overflow:hidden;background:#eef3f9}
           <h1>青岛公司技术质量</h1>
           <div class="hsub">数据驾驶舱 · 技术质量部</div>
           <div class="hclock" id="clock">—</div>
+        </div>
+        <div class="appNav">
+          <div class="anTitle"><span class="tt">◆ 应用导航</span><span class="bar"></span></div>
+          <div class="appGrid">
+            <div class="appCard" onclick="switchView('strength')">
+              <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 3c-3 4-5.5 6.5-5.5 10a5.5 5.5 0 0 0 11 0C17.5 9.5 15 7 12 3z"/></svg></div>
+              <div class="nm">早期强度评估</div><div class="ds">测温自动算De · 预测强度</div>
+            </div>
+            <div class="appCard" onclick="switchView('cd600')">
+              <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v2M12 5a5 5 0 0 1 5 5c0 2-1 3-1 5H8c0-2-1-3-1-5a5 5 0 0 1 5-5zM9.5 17h5M10.5 20h3"/></svg></div>
+              <div class="nm">试块送检提醒</div><div class="ds">600℃·d累计 · 到期推送</div>
+            </div>
+            <div class="appCard" onclick="switchView('jianjian')">
+              <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L21 21"/></svg></div>
+              <div class="nm">见证取样速查</div><div class="ds">批量数量 · 一键速查</div>
+            </div>
+            <div class="appCard" onclick="switchView('issues')">
+              <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 10.5l1.8 1.8 3.4-3.6M8.5 15.5h7"/></svg></div>
+              <div class="nm">问题跟踪清单</div><div class="ds">657条闭环 · Word导入</div>
+            </div>
+            <div class="appCard" onclick="switchView('baseline')">
+              <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l4.5-4 3 2.5L16.5 11l3.5 3.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1z"/></svg></div>
+              <div class="nm">底线照片上报</div><div class="ds">水印拍照 · 矩阵监管</div>
+            </div>
+            <div class="appCard" onclick="switchView('sheets')">
+              <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9.5 9.5v10M15 9.5v10"/></svg></div>
+              <div class="nm">在线表格集</div><div class="ds">公司表格 · 统一入口</div>
+            </div>
+          </div>
         </div>
         <div class="hwrap">
           <div class="kgrid">
