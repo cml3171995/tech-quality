@@ -560,14 +560,14 @@ body::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;p
               <div class="dlist" id="dList"><div class="dempty">加载中…</div></div>
               <a class="dlink" href="https://cml3171995.github.io/cd600/dashboard.html#pin=8888" target="_blank">进入监管看板 →</a>
             </div>
-            <div class="hcard" onclick="switchView('baseline')" style="cursor:pointer">
-              <div class="ctit"><i class="dot"></i>底线做法上报率<span class="src">已上报/应报 · 点击直达</span></div>
               <div id="blBody"><div class="dempty">加载中…</div></div>
             </div>
             <div class="hcard wcard" onclick="switchView('strength')" style="cursor:pointer">
               <div class="ctit"><i class="dot"></i>❄ 冬期施工 · 早期强度评估<span class="src">12月8日正式进入冬期施工</span></div>
               <div id="winterBody"><div class="dempty">加载中…</div></div>
             </div>
+            <div class="hcard" onclick="switchView('baseline')" style="cursor:pointer">
+              <div class="ctit"><i class="dot"></i>底线做法上报率<span class="src">已上报/应报 · 点击直达</span></div>
           </div>
           <div class="dsCol dsMid">
             <div class="appNav">
@@ -673,7 +673,7 @@ function enterApp(u){
   $('loginGate').style.display='none';
   $('lgPass').value='';$('lgTip').textContent='';
   if(!BOOTED){BOOTED=true;loadAll();refreshDue();}  // 登录成功后才请求数据
-  renderGoals();renderWinter();renderBlStat();renderAvgMon();
+  renderGoals();renderWinter();renderBlStat();
 }
 function logout(){
   sessionStorage.removeItem(KS);
@@ -1058,6 +1058,7 @@ function loadAll(){
 }
 function playHome(){
   if(!ISSUES)return;
+  renderAvgMon();
   var st={},proj={},mon={},gr={};
   ISSUES.forEach(function(x){
     var s=x.status||'待整改';st[s]=(st[s]||0)+1;
