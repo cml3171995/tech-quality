@@ -757,7 +757,7 @@ function renderTechMap(tries){
          label:{show:true,formatter:function(p){return p.name},distance:7,
            color:'#eaf4ff',fontSize:11,fontWeight:700,
            textShadowColor:'#0b5cb0',textShadowBlur:6},
-         data:TECH_PTS.filter(function(p){return !p.hq}).map(function(p){return {name:p.name,value:p.coord.concat(1),code:p.code,label:{position:p.lp||'right',offset:p.lo||[0,0]}})},
+         data:TECH_PTS.filter(function(p){return !p.hq}).map(function(p){return {name:p.name,value:p.coord.concat(1),code:p.code,label:{position:p.lp||'right',offset:p.lo||[0,0]}}})},
         {type:'effectScatter',coordinateSystem:'geo',z:5,symbolSize:15,
          rippleEffect:{brushType:'stroke',scale:4.5,period:2.6},
          itemStyle:{color:'#ffd45e',shadowColor:'#ffb84d',shadowBlur:18},
