@@ -697,16 +697,16 @@ function renderTechMap(tries){
     return;
   }
   $('techMap').innerHTML='<div style="color:#9cc4ea;font-size:13px;padding:20px;text-align:center" id="mapWait">地图加载中…</div>';
-  var cached=null;try{cached=sessionStorage.getItem('bd_geo')}catch(e){}
+  var cached=null;try{cached=sessionStorage.getItem('sd_full_geo')}catch(e){}
   var useGj=function(gj){
-    echarts.registerMap('bd',gj);
+    echarts.registerMap('sd',gj);
     var chart=echarts.init($('techMap'));
     var hq=[120.466,36.104];
     var lines=TECH_PTS.filter(function(p){return !p.hq}).map(function(p){return {coords:[hq,p.coord]}});
     chart.setOption({
       backgroundColor:'transparent',
-      geo:[{map:'bd',zoom:1.0,center:[118.9,36.35],itemStyle:{areaColor:'#0d3f7e',borderColor:'#3fa2ff',borderWidth:1.4,shadowColor:'rgba(20,120,230,.8)',shadowBlur:18},emphasis:{disabled:true},z:1},
-           {map:'bd',zoom:1.0,center:[118.9,36.35],position:'top',itemStyle:{areaColor:'rgba(20,90,180,.55)',borderColor:'#8fd0ff',borderWidth:1.6,shadowColor:'rgba(100,180,255,.9)',shadowBlur:14},emphasis:{disabled:true},z:2,topOffset:8}],
+      geo:[{map:'sd',zoom:1.02,center:[118.55,36.32],itemStyle:{areaColor:'#0d3f7e',borderColor:'#3fa2ff',borderWidth:1.4,shadowColor:'rgba(20,120,230,.8)',shadowBlur:18},emphasis:{disabled:true},z:1},
+           {map:'sd',zoom:1.02,center:[118.55,36.32],position:'top',itemStyle:{areaColor:'rgba(20,90,180,.55)',borderColor:'#8fd0ff',borderWidth:1.6,shadowColor:'rgba(100,180,255,.9)',shadowBlur:14},emphasis:{disabled:true},z:2,topOffset:8}],
       series:[
         {type:'lines',coordinateSystem:'geo',z:3,lineStyle:{color:'#8fd0ff',width:1.6,curveness:0.18,shadowColor:'rgba(140,210,255,.9)',shadowBlur:8},
          effect:{show:true,period:3.2,trailLength:0.25,symbol:'arrow',symbolSize:5,color:'#dff2ff'},data:lines},
@@ -733,8 +733,8 @@ function renderTechMap(tries){
   if(cached){try{useGj(JSON.parse(cached))}catch(e){fetchGj()}}
   else fetchGj();
   function fetchGj(fail){
-    fetch('shandong_bd.json?t='+Date.now()).then(function(r){return r.json()}).then(function(gj){
-      try{sessionStorage.setItem('bd_geo',JSON.stringify(gj))}catch(e){}
+    fetch('shandong_full.json?t='+Date.now()).then(function(r){return r.json()}).then(function(gj){
+      try{sessionStorage.setItem('sd_full_geo',JSON.stringify(gj))}catch(e){}
       useGj(gj);
     }).catch(function(e){
       if((fail||0)<2)setTimeout(function(){fetchGj((fail||0)+1)},2500);
