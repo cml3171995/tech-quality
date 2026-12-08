@@ -535,8 +535,8 @@ body::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;p
 .rkN.rk2{color:#d5e8ff}.rkN.rk3{color:#ffb28a}
 .rkP{text-align:center !important;font-weight:600}
 .rkS{font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
-.rkE{cursor:pointer;color:#5ec2ff;font-size:11px;font-weight:700;text-decoration:underline}
-.rkE:hover{color:#ffd257}
+.rkRow{cursor:pointer}
+.rkRow:hover td{background:rgba(94,194,255,.18) !important}
 .rkHint{font-size:10.5px;color:#7fa8d4;margin-top:6px;text-align:right}
 /* 特殊数字（.kpi b/.mv/.gpv/.cnum b/.rlg b）保持原有发光斜体风格，不做统一 */
 </style>
@@ -746,8 +746,8 @@ function renderTechMap(tries){
     var lines=TECH_PTS.filter(function(p){return !p.hq}).map(function(p){return {coords:[hq,p.coord]}});
     chart.setOption({
       backgroundColor:'transparent',
-      geo:[{map:'sd',zoom:1.4,center:[119.35,36.35],itemStyle:{areaColor:'#0d3f7e',borderColor:'#3fa2ff',borderWidth:1.4,shadowColor:'rgba(20,120,230,.8)',shadowBlur:18},emphasis:{disabled:true},z:1},
-           {map:'sd',zoom:1.4,center:[119.35,36.35],position:'top',itemStyle:{areaColor:'rgba(20,90,180,.55)',borderColor:'#8fd0ff',borderWidth:1.6,shadowColor:'rgba(100,180,255,.9)',shadowBlur:14},emphasis:{disabled:true},z:2,topOffset:8}],
+      geo:[{map:'sd',zoom:1.4,center:[119.35,36.35],roam:true,scaleLimit:{min:1,max:5},itemStyle:{areaColor:'#0d3f7e',borderColor:'#3fa2ff',borderWidth:1.4,shadowColor:'rgba(20,120,230,.8)',shadowBlur:18},emphasis:{disabled:true},z:1},
+           {map:'sd',zoom:1.4,center:[119.35,36.35],roam:true,scaleLimit:{min:1,max:5},position:'top',itemStyle:{areaColor:'rgba(20,90,180,.55)',borderColor:'#8fd0ff',borderWidth:1.6,shadowColor:'rgba(100,180,255,.9)',shadowBlur:14},emphasis:{disabled:true},z:2,topOffset:8}],
       series:[
         {type:'lines',coordinateSystem:'geo',z:3,lineStyle:{color:'#8fd0ff',width:1.6,curveness:0.18,shadowColor:'rgba(140,210,255,.9)',shadowBlur:8},
          effect:{show:true,period:3.2,trailLength:0.25,symbol:'arrow',symbolSize:5,color:'#dff2ff'},data:lines},
@@ -768,6 +768,12 @@ function renderTechMap(tries){
     });
     chart.on('click',function(p){
       if(p.data&&p.data.code){switchView('strength')}
+    });
+    var _sync=null;
+    chart.on('geoRoam',function(){
+      if(_sync)return;_sync=setTimeout(function(){_sync=null},60);
+      var opt=chart.getOption(),g=opt.geo[0];
+      chart.setOption({geo:[{},{zoom:g.zoom,center:g.center}]});
     });
     window.addEventListener('resize',function(){chart.resize()});
   };
@@ -967,12 +973,11 @@ function renderRank(retry){
     if(r){RANK=r;window._rankSha=sha}
     if(!RANK){if(!retry)setTimeout(function(){renderRank(1)},2500);return}
     RANK.items.sort(function(a,b){return b.score-a.score});
-    var h='<table class="rkTb"><tr><th style="width:52px">排名</th><th>项目名称</th><th style="width:70px">检查得分</th>'+(isHQ()?'<th style="width:38px"></th>':'')+'</tr>';
+    var h='<table class="rkTb"><tr><th style="width:52px">排名</th><th>项目名称</th><th style="width:70px">检查得分</th></tr>';
     RANK.items.forEach(function(it,i){
-      h+='<tr><td class="rkN'+(i<3?' rk'+(i+1):'')+'">'+(i+1)+'</td><td class="rkP">'+it.name+'</td><td class="rkS">'+it.score+'</td>'
-        +(isHQ()?'<td class="rkE" onclick="editRank('+i+')">改</td>':'')+'</tr>';
+      h+='<tr'+(isHQ()?' class="rkRow" title="点击修改分数" onclick="editRank('+i+')"':'')+'><td class="rkN'+(i<3?' rk'+(i+1):'')+'">'+(i+1)+'</td><td class="rkP">'+it.name+'</td><td class="rkS">'+it.score+'</td></tr>';
     });
-    h+='</table>'+(isHQ()?'<div class="rkHint">点击“改”修改分数，保存后排名自动更新</div>':'');
+    h+='</table>'+(isHQ()?'<div class="rkHint">点击项目行可修改分数，保存后排名自动更新</div>':'');
     box.innerHTML=h;
     var ml=$('rankMonth');if(ml)ml.textContent=RANK.month||'';
   });
