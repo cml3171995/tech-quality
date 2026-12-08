@@ -408,6 +408,49 @@ body{background:
 .dg.warn b{color:#ff7b6e !important;text-shadow:0 0 10px rgba(255,123,110,.4)}
 .dg.cool b{color:#5ec2ff !important;text-shadow:0 0 10px rgba(94,194,255,.4)}
 .dg span{color:#9cc4ea !important}
+/* ===== 数字与图表立体化 ===== */
+/* KPI 大数字：渐变字+辉光+数字字体 */
+.kpi b{font-weight:900;font-style:italic;letter-spacing:1px;
+  background:linear-gradient(180deg,#ffffff 20%,#9ed2ff 60%,#4aa8f0 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent !important;
+  filter:drop-shadow(0 0 10px rgba(94,194,255,.65)) drop-shadow(0 2px 3px rgba(0,20,50,.6))}
+.kpi span{letter-spacing:3px;font-weight:700}
+.kpi::after{height:4px !important;box-shadow:0 0 12px var(--kc),0 0 22px var(--kc) !important}
+/* 环形图 */
+#ringSvg{filter:drop-shadow(0 0 8px rgba(94,194,255,.45))}
+.ringPct{font-weight:900;font-style:italic;font-size:20px;
+  background:linear-gradient(180deg,#fff,#8fd0ff 70%,#4aa8f0);
+  -webkit-background-clip:text;background-clip:text;color:transparent !important;
+  filter:drop-shadow(0 0 8px rgba(94,194,255,.7))}
+.rv{font-weight:800}
+/* 条形/柱状立体 */
+.fl{background:linear-gradient(90deg,#0b5cb0,#2a96ee 60%,#8fd0ff) !important;
+  box-shadow:0 0 12px rgba(94,194,255,.65),inset 0 1px 0 rgba(255,255,255,.5) !important;
+  border-radius:4px}
+.fl::after{content:"";position:absolute;right:-2px;top:50%;transform:translateY(-50%);
+  width:6px;height:6px;border-radius:50%;background:#cfeaff;box-shadow:0 0 8px #8fd0ff}
+.bar{position:relative}
+.mb{background:linear-gradient(180deg,#8fd0ff,#2a96ee 45%,#0b5cb0) !important;
+  border-radius:3px 3px 0 0;box-shadow:0 0 10px rgba(94,194,255,.5),inset 0 1px 0 rgba(255,255,255,.6) !important}
+.mv{font-weight:800;color:#fff !important;text-shadow:0 0 8px rgba(94,194,255,.7)}
+.gLg span i{box-shadow:0 0 6px currentColor}
+.gLg div>div{box-shadow:0 0 8px rgba(94,194,255,.4)}
+/* 分级条立体 */
+#bGrade div{border-radius:4px;box-shadow:0 0 8px rgba(94,194,255,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+/* 面板标题条 */
+.hcard .ctit{text-transform:uppercase;letter-spacing:2px}
+.hcard .ctit::before{content:"";width:4px;height:14px;border-radius:2px;margin-left:2px;
+  background:linear-gradient(180deg,#8fd0ff,#0b5cb0);box-shadow:0 0 8px rgba(94,194,255,.8)}
+/* 到期小卡数字立体 */
+.dg b{font-weight:900;font-style:italic;text-shadow:0 0 12px currentColor,0 2px 4px rgba(0,20,50,.7)}
+/* LOGO 铭牌收窄 */
+.mbrand img{max-width:300px !important;padding:5px 22px}
+/* 应用卡图标呼吸 */
+.appCard .ico{animation:icoBreath 2.8s ease-in-out infinite}
+.appCard:nth-child(2n) .ico{animation-delay:1s}
+.appCard:nth-child(3n) .ico{animation-delay:2s}
+@keyframes icoBreath{0%,100%{box-shadow:0 4px 12px rgba(0,91,172,.4),0 0 10px rgba(94,194,255,.25)}
+  50%{box-shadow:0 4px 16px rgba(0,91,172,.55),0 0 22px rgba(94,194,255,.65)}}
 </style>
 <script defer src="leaflet.min.js"></script>
 </head>
