@@ -319,6 +319,73 @@ body{background:
 .home::after{content:"";display:block;height:8px;margin:18px 14px 0;border-radius:6px;
   background:linear-gradient(90deg,transparent,#4aa8f0 30%,#9ecbff 50%,#4aa8f0 70%,transparent);
   opacity:.55}
+/* ===== 深空科技大屏（最终版覆盖） ===== */
+body{background:
+  radial-gradient(ellipse 900px 420px at 15% -5%,rgba(64,150,255,.22),transparent 60%),
+  radial-gradient(ellipse 900px 420px at 88% -5%,rgba(30,110,220,.20),transparent 60%),
+  linear-gradient(rgba(90,170,255,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(90,170,255,.05) 1px,transparent 1px),
+  linear-gradient(180deg,#0a2a56 0%,#0b3468 55%,#0c3c74 100%) !important;
+  background-size:auto,auto,36px 36px,36px 36px,auto !important;color:#dcecff !important}
+/* 左导航深蓝化 */
+.sidenav{background:linear-gradient(180deg,rgba(7,32,66,.96),rgba(9,42,84,.96)) !important;
+  border-right:1px solid rgba(90,170,255,.25) !important;box-shadow:2px 0 18px rgba(0,20,50,.45) !important}
+.navlogo{color:#dcecff}
+.nitem{color:#8fb4dd !important}
+.nitem:hover{background:rgba(74,168,240,.12) !important;color:#dcecff !important}
+.nitem.active{background:linear-gradient(145deg,#1e88e5,#0b5cb0) !important;color:#fff !important;
+  box-shadow:0 0 16px rgba(74,168,240,.55) !important}
+.navlogo img{filter:drop-shadow(0 0 6px rgba(120,190,255,.5))}
+.nfoot{color:#5f86b3 !important}
+/* 手机底部栏 */
+.tabbar{background:rgba(7,32,66,.97) !important;border-top:1px solid rgba(90,170,255,.3) !important}
+.titem{color:#8fb4dd !important}
+.titem.active{color:#5ec2ff !important}
+/* hero 横幅 */
+.hero{background:linear-gradient(135deg,#0a4c98 0%,#1173d4 45%,#2a96ee 100%) !important;
+  box-shadow:0 8px 34px rgba(20,120,230,.45) !important;border-bottom:1px solid rgba(120,190,255,.55) !important}
+.hero .hclock{background:rgba(255,255,255,.13) !important}
+.hero .refresh{background:rgba(255,255,255,.14) !important}
+/* 面板深蓝玻璃 */
+.hcard,.kpi,.appCard{background:linear-gradient(165deg,rgba(18,74,148,.62) 0%,rgba(9,42,88,.72) 100%) !important;
+  border:1px solid rgba(90,170,255,.42) !important;
+  box-shadow:0 6px 22px rgba(0,15,40,.45),0 0 18px rgba(64,150,255,.10) inset !important;
+  backdrop-filter:blur(6px)}
+.hcard::before,.hcard::after,.kpi::before,.kpi::after{border-color:#5ec2ff !important;
+  filter:drop-shadow(0 0 4px rgba(94,194,255,.8))}
+.hcard .ctit{color:#eaf4ff !important;border-bottom:1px solid rgba(90,170,255,.28) !important}
+.hcard .ctit .src{color:#7fa8d4 !important}
+.hcard .ctit .dot{background:#5ec2ff !important;box-shadow:0 0 10px rgba(94,194,255,.9) !important}
+.appCard::before{background:linear-gradient(90deg,#5ec2ff,#9ecbff,#5ec2ff) !important}
+.appCard .nm{color:#fff !important;text-shadow:0 0 10px rgba(120,190,255,.5)}
+.appCard .ds{color:#9cc4ea !important}
+.appCard:hover{box-shadow:0 12px 28px rgba(0,20,60,.55),0 0 22px rgba(94,194,255,.45) !important}
+@keyframes cardGlow{0%,100%{box-shadow:0 6px 22px rgba(0,15,40,.45),0 0 18px rgba(64,150,255,.10) inset}
+  50%{box-shadow:0 8px 26px rgba(0,15,40,.55),0 0 26px rgba(94,194,255,.40),inset 0 -3px 0 rgba(94,194,255,.12)}}
+/* KPI */
+.kpi b{color:#fff !important;text-shadow:0 0 16px rgba(120,190,255,.75)}
+.kpi span{color:#9cc4ea !important}
+/* 统计环形/条形文字 */
+.ringPct,.rv,.vl,.bn2,.ml,.mv,.gLg span,.duegrid .dnum{color:#eaf4ff !important}
+.bn2{color:#dcecff !important}
+.ml,.mv{color:#9cc4ea !important}
+.tr{background:rgba(10,40,80,.65) !important;border:1px solid rgba(90,170,255,.25) !important}
+.fl{background:linear-gradient(90deg,#1173d4,#5ec2ff) !important;box-shadow:0 0 10px rgba(94,194,255,.55)}
+.mb{background:linear-gradient(180deg,#5ec2ff,#1173d4) !important;box-shadow:0 0 10px rgba(94,194,255,.45)}
+.gLg span{color:#cfe4ff !important}
+/* 到期提醒卡 */
+.duegrid .dcard,.duegrid>div{background:linear-gradient(165deg,rgba(18,74,148,.55),rgba(9,42,88,.7)) !important;
+  border:1px solid rgba(90,170,255,.35) !important}
+.duegrid .dl{color:#9cc4ea !important}
+/* 地图边框 */
+#mapBox{border:1px solid rgba(90,170,255,.45) !important;box-shadow:0 0 16px rgba(64,150,255,.25) !important}
+/* 表单/明细文字 */
+.ritem,.dueItem,.hcard td,.hcard th{color:#dcecff !important}
+.pill,.tag,.badge{filter:brightness(1.05)}
+/* 页脚光带 */
+.home::after{background:linear-gradient(90deg,transparent,#2a96ee 30%,#8fd0ff 50%,#2a96ee 70%,transparent) !important;opacity:.7 !important}
+/* 登录门同步深空 */
+#loginGate{background:linear-gradient(135deg,#062040 0%,#0a3a72 55%,#0d4c96 100%) !important}
 </style>
 <script defer src="leaflet.min.js"></script>
 </head>
