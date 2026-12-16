@@ -94,6 +94,24 @@ footer .dept{font-size:10.5px;color:#7a8ba0;margin-top:3px;letter-spacing:2px}
   .list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}
   .card{margin-bottom:0}
 }
+
+/* ═══ 电脑端宽屏优化 ═══ */
+@media(min-width:1100px){
+  .wrap{max-width:1560px;padding:0 24px}
+  .stats{max-width:none;justify-content:center;gap:16px}
+  .stats .stat{min-width:150px}
+  .panel{gap:10px}
+  .srow{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+  .srow select{width:100%}
+  .meta{display:flex;justify-content:space-between;align-items:center}
+  .meta>span:last-child{flex-wrap:nowrap}
+  .list{grid-template-columns:repeat(3,1fr);gap:12px}
+  .sheet{max-width:640px;left:50%;transform:translateX(-50%);border-radius:0 0 18px 18px;top:0}
+  #mask{align-items:flex-start}
+}
+@media(min-width:1900px){
+  .list{grid-template-columns:repeat(4,1fr)}
+}
 </style>
 </head>
 <body>
