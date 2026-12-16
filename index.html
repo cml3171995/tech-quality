@@ -1151,7 +1151,7 @@ function animNum(el,target,suffix){
 /* ── 看板数据与动画 ── */
 var ISSUES=null;
 function loadAll(){
-  fetch('data.json?t='+Date.now(),{cache:'no-store'})
+  fetch('https://cml3171995.github.io/tech-quality/data.json?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.json()})
     .then(function(D){ISSUES=D.issues||[];playHome();})
     .catch(function(){if($('bProj'))$('bProj').innerHTML='<div class="dempty">数据加载失败，请检查网络</div>';});
