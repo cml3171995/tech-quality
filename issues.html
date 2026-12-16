@@ -480,15 +480,16 @@ async function onLedgerFile(ev){
 function keyOf(x){return (x.proj||'')+'|'+(x.desc||'').slice(0,60)+'|'+(x.date||'')}
 async function doLedgerImport(){
   var items=window._ledger||[];if(!items.length)return toast('请先选择台账文件');
-  var tgt=+$('lyear').value,sync=$('lsync').checked;
+  var tgt=+$('lyear').value,sync=$('lsync').checked,fsha='';
+  if(tgt===YEAR&&(!DATA.issues||!DATA.issues.length))return toast('当前库数据尚未加载完成，请等列表显示后再试');
   var base;
   if(tgt===YEAR){base=JSON.parse(JSON.stringify(DATA.issues))}
   else{
     toast('读取 '+tgt+' 年台账…');
     try{
       var r=await fetch(apiUrl('data_'+tgt+'.json')+'?t='+Date.now(),{cache:'no-store'});
-      if(r.status===404)base=[];
-      else{var j=await r.json();base=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,''))))).issues||[]}
+      if(r.status===404){base=[];fsha=''}
+      else{var j=await r.json();fsha=j.sha;base=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,''))))).issues||[]}
     }catch(e){return toast('读取 '+tgt+' 年台账失败，请重试')}
   }
   var ex={};base.forEach(function(x){ex[keyOf(x)]=x});
@@ -504,10 +505,11 @@ async function doLedgerImport(){
   var fname=tgt===YEAR?'data.json':'data_'+tgt+'.json';
   var r=await fetch(apiUrl(fname),{method:'PUT',
     headers:{'Authorization':'token '+T,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
-    body:JSON.stringify({message:'ledger merge -> '+tgt+' (+'+added+')',content:b64,sha:(tgt===YEAR?sha:undefined)})});
+    body:JSON.stringify({message:'ledger merge -> '+tgt+' (+'+added+')',content:b64,sha:(tgt===YEAR?sha:fsha||undefined)})});
   if(!(r.status===200||r.status===201))return toast('保存失败，请重试');
   var ns=(await r.json()).content.sha;
   if(tgt===YEAR){DATA=obj;sha=ns;buildProjFilter();apply()}
+  else if(fsha!==undefined){}
   toast('✅ 已导入到 '+tgt+' 年台账：新增 '+added+' 条'+(upd?'，更新状态 '+upd+' 条':'')+'（共存 '+base.length+' 条）',5000);
   closeSheet();
 }
