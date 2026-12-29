@@ -534,7 +534,7 @@ async function onDocFile(ev){
       var res=await mammoth.convertToHtml({arrayBuffer:ab});
       text=toText(res.value);
     }else{
-      text=scanDocText(ab); // 旧版 .doc 二进制：扫描 UTF-16LE 可读片段
+      text=docToText(ab); // 旧版 .doc：解析CFB容器取WordDocument流后扫描
     }
     window._imp=parseDocText(text,f.name);
     if(!window._imp.items.length){$('parseArea').innerHTML='<div class="empty">未识别到问题内容，请检查文档格式</div>';return;}
@@ -549,25 +549,83 @@ function toText(hxml){
   document.body.removeChild(div);return t;
 }
 /* 旧版.doc：直接扫描二进制中的 UTF-16LE 可读文本段 */
-function scanDocText(ab){
-  var u8=new Uint8Array(ab),out=[],cur=[];
+function getWordDocStream(ab){
+  try{
+    var u8=new Uint8Array(ab),dv=new DataView(ab);
+    if(dv.getUint32(0,false)!==0xd0cf11e0)return null;
+    var ssz=1<<dv.getUint16(0x1e,true),miniCut=dv.getUint32(0x38,true);
+    var nf=dv.getUint32(0x2c,true),dirStart=dv.getUint32(0x30,true);
+    var difat=[];
+    for(var i=0;i<109;i++){var v=dv.getUint32(0x4c+i*4,true);if(v<0xfffffffe)difat.push(v);}
+    var s=dv.getUint32(0x44,true),cnt=dv.getUint32(0x48,true),seen={};
+    while(cnt>0&&s<0xfffffffe&&!seen[s]){seen[s]=1;
+      var base=512+s*ssz;
+      for(var i=0;i<ssz/4-1;i++){var v=dv.getUint32(base+i*4,true);if(v<0xfffffffe)difat.push(v);}
+      s=dv.getUint32(base+ssz-4,true);cnt--;}
+    var fat=[];
+    for(var i=0;i<difat.length&&fat.length<nf*ssz/4;i++){
+      var base=512+difat[i]*ssz;
+      for(var j=0;j<ssz/4;j++)fat.push(dv.getUint32(base+j*4,true));
+    }
+    function chain(start){
+      var out=[],seen2={},x=start;
+      while(x<0xfffffffe&&x<fat.length&&!seen2[x]){seen2[x]=1;
+        var base=512+x*ssz;
+        for(var i=0;i<ssz;i++)out.push(u8[base+i]);
+        x=fat[x];}
+      return out;}
+    var dir=chain(dirStart);
+    for(var e=0;e<dir.length/128;e++){
+      var o=e*128,nl=dir[o+0x40]|(dir[o+0x41]<<8);
+      if(nl<2||nl>62)continue;
+      var nm='';for(var c=0;c<nl/2-1;c++)nm+=String.fromCharCode(dir[o+c*2]|(dir[o+c*2+1]<<8));
+      if(nm==='WordDocument'){
+        var st=dir[o+0x74]|(dir[o+0x75]<<8)|(dir[o+0x76]<<16)|(dir[o+0x77]<<24);
+        var size=dir[o+0x78]|(dir[o+0x79]<<8)|(dir[o+0x7a]<<16)|(dir[o+0x7b]<<24);
+        if(size<miniCut||st>=fat.length)return null;
+        return new Uint8Array(chain(st)).subarray(0,size);
+      }
+    }
+  }catch(e){return null}
+  return null;
+}
+function scanDocText(ab,minLen){
+  minLen=minLen||4;
+  var u8=(ab instanceof Uint8Array)?ab:new Uint8Array(ab),out=[],cur=[],hasCJK=false;
+  function push(){
+    if(cur.length>=minLen&&hasCJK)out.push(String.fromCharCode.apply(null,cur));
+    cur=[];hasCJK=false;
+  }
   for(var i=0;i+1<u8.length;i+=2){
     var c=u8[i]|(u8[i+1]<<8);
-    var ok=(c>=0x20&&c<=0x7e)||c===0x0d||c===0x07||c===0x09
-      ||(c>=0x4e00&&c<=0x9fa5)||(c>=0x3000&&c<=0x303f)||(c>=0xff00&&c<=0xffef)
-      ||(c>=0x2160&&c<=0x217f)||(c>=0x2460&&c<=0x24ff)||(c>=0x2010&&c<=0x2027);
-    if(ok)cur.push(c);
-    else{if(cur.length>=6)out.push(String.fromCharCode.apply(null,cur));cur=[];}
+    if(c===0x0d||c===0x07||c===0x0a||c===0x1e||c===0x1f||c===0x13||c===0x14||c===0x15){push();continue;}
+    var ok=(c>=0x20&&c<=0x7e)||c===0x09
+      ||(c>=0x2e80&&c<=0x9fff)||(c>=0xf900&&c<=0xfaff)
+      ||(c>=0x3000&&c<=0x33ff)||(c>=0x3400&&c<=0x4dbf)
+      ||(c>=0x2000&&c<=0x2bff)||(c>=0xff00&&c<=0xffef)
+      ||(c>=0x2460&&c<=0x24ff)||(c>=0x2010&&c<=0x2027);
+    if(ok){cur.push(c);if(c>=0x2e80)hasCJK=true;}
+    else push();
   }
-  if(cur.length>=6)out.push(String.fromCharCode.apply(null,cur));
+  push();
   return out.join('\n');
 }
+function docToText(ab){ // 新入口：先取WordDocument流，失败回退整文件扫描
+  var ws=getWordDocStream(ab);
+  if(ws)return scanDocText(ws,2);
+  return scanDocText(new Uint8Array(ab));
+}
+
 function parseDocText(full,fname){
   var out={proj:'',no:'',date:'',verifier:'',items:[]},m;
   full=full.replace(/崔茂林/g,'');
   if(m=full.match(/检查日期[\u0007：:]?\s*(\d{4})年(\d{1,2})月(\d{1,2})日/))out.date=m[1]+'/'+pad(m[2])+'/'+pad(m[3]);
   if(!out.date&&(m=full.match(/(\d{4})[-年]\s*(\d{1,2})[-月]\s*(\d{1,2})/)))out.date=m[1]+'/'+pad(m[2])+'/'+pad(m[3]);
-  if(m=full.match(/指定验证人[\u0007：:]?\s*([^\u0007\r\n：:]{2,8})/))out.verifier=m[1].trim();
+  m=full.match(/指定验证人[\u0007：:]?\s*([^\u0007\r\n：:（(，。；、]{2,8})/);
+  var m2=full.match(/指定验证人\n([^\n]{2,8})\n/);
+  if(m2&&(!m||/[（(，。；：、]/.test(m[1])))m=m2;
+  if(m&&m[1])out.verifier=m[1].trim();
+  if(out.verifier&&/[（(，。；：、]/.test(out.verifier))out.verifier='';
   if(m=full.match(/整改单编号[\u0007：:]?\s*([A-Za-z]{2,6}\d{6,10})/))out.no=m[1].toUpperCase();
   if(!out.no&&(m=full.match(/[A-Z]{2,4}\d{8}/)))out.no=m[0];
   if(m=full.match(/项目名称[\u0007：:]?\s*([^\u0007\r\n\s]{4,20})/))out.proj=m[1].trim();
@@ -586,11 +644,19 @@ function parseDocText(full,fname){
     var priv=0,j,c;for(j=0;j<L.length;j++){c=L.charCodeAt(j);if(c>=0xe000&&c<=0xf8ff)priv++;}
     if(priv/L.length>0.2)continue;
     if(/四建设有限公司|整改情况说明|^资料问题[：:]?$/.test(L))continue;
+    var dup=false;for(j=0;j<pre.length;j++){if(pre[j].t.indexOf(L)>=0){dup=true;break;}}
+    if(dup)continue;
+    var META=/^(项目名称|接收人|检查人|检查部门|检查情况|验证人|指定验证人|整改情况说明|问题照片|检查日期|整改单编号)[：:]?$/;
+    if(META.test(L))continue;
+    if(out.proj&&L===out.proj)continue;
+    if(out.verifier&&L===out.verifier)continue;
     if(/上述问题|如下要求|暴露出项目/.test(L))sawReq=true;
     var ck=!sawReq;
     var mm=L.match(/^(?:第)?(\d{1,2})(?:[、\.．,，]|条|\)|）)\s*/);
-    if(mm&&L.replace(mm[0],'').trim().length>1)pre.push({t:L.replace(mm[0],'').trim(),ck:ck});
-    else if(numbered&&pre.length)pre[pre.length-1].t+='\n'+L;
+    var prevEnd=pre.length?pre[pre.length-1].t.slice(-1):'';
+    var isHead=!!(mm&&L.replace(mm[0],'').trim().length>1);
+    if(isHead)pre.push({t:L.replace(mm[0],'').trim(),ck:ck});
+    else if(numbered&&pre.length&&!/[。；！？：]/.test(prevEnd))pre[pre.length-1].t+='\n'+L;
     else pre.push({t:L,ck:ck});
   }
   out.items=pre;
